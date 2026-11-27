@@ -1,5 +1,5 @@
 window.FOOD = {
-  templateVersion: 11,
+  templateVersion: 12,
   targetKcal: 2400,
   targetProtein: 180,
   maintenanceKcal: 2900,
@@ -275,6 +275,16 @@ window.FOOD = {
       fat: 0.2,
       carbs: 6,
       defaultGrams: 100,
+    },
+    celery: {
+      id: "celery",
+      title: "Сельдерей",
+      category: "salad",
+      kcal: 16,
+      protein: 0.7,
+      fat: 0.2,
+      carbs: 3,
+      defaultGrams: 150,
     },
     cucumber_tomato: {
       id: "cucumber_tomato",
