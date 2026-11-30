@@ -1,4 +1,4 @@
-const CACHE = "food-31";
+const CACHE = "food-32";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -7,12 +7,12 @@ self.addEventListener("install", (event) => {
         "./",
         "./index.html",
         "./zal.html",
-        "./app.css?v=31",
-        "./food.css?v=31",
-        "./food-data.js?v=31",
-        "./food-app.js?v=31",
-        "./app.js?v=31",
-        "./data.js?v=31",
+        "./app.css?v=32",
+        "./food.css?v=32",
+        "./food-data.js?v=32",
+        "./food-app.js?v=32",
+        "./app.js?v=32",
+        "./data.js?v=32",
         "./manifest.json",
       ])
     )
