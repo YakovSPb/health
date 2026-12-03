@@ -139,6 +139,7 @@
     const last = new Date(year, month + 1, 0).getDate();
     const today = isoToday();
     let full = 0;
+    let over = 0;
     let any = 0;
     let past = 0;
     const dots = [];
@@ -147,18 +148,30 @@
       const dayIso = toIso(new Date(year, month, day));
       const future = dayIso > today;
       let level = "future";
+      let overClass = "";
       let label = day + " · ещё впереди";
       if (!future) {
         past += 1;
-        const count = loggedMealCount(getDay(dayIso));
+        const dayData = getDay(dayIso);
+        const count = loggedMealCount(dayData);
         level = String(Math.min(3, count));
         label = day + " · " + count + "/3 приёма";
         if (count > 0) any += 1;
-        if (count >= 3) full += 1;
+        if (count >= 3) {
+          full += 1;
+          const kcal = dayTotals(dayData).kcal;
+          label += " · " + round0(kcal) + " ккал";
+          if (kcal > F.targetKcal) {
+            overClass = " over";
+            over += 1;
+            label += " · перебор";
+          }
+        }
       }
       dots.push(
         '<button type="button" class="food-dot lv-' +
           level +
+          overClass +
           (dayIso === iso ? " on" : "") +
           '" data-goto-iso="' +
           esc(dayIso) +
@@ -190,11 +203,14 @@
       '<span class="food-dot-key lv-0"></span>0 ' +
       '<span class="food-dot-key lv-1"></span>1 ' +
       '<span class="food-dot-key lv-2"></span>2 ' +
-      '<span class="food-dot-key lv-3"></span>3 приёма' +
+      '<span class="food-dot-key lv-3"></span>3 · ' +
+      '<span class="food-dot-key lv-3 over"></span>3+перебор' +
       "</p>" +
       '<p class="food-month-sum">' +
       full +
       " полных · " +
+      over +
+      " с перебором · " +
       any +
       " с записью · из " +
       past +

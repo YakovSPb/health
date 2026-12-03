@@ -90,6 +90,10 @@
   background: #6bcf6b;
 }
 
+.food-dot.lv-3.over {
+  box-shadow: 0 0 0 2px #e24b4b;
+}
+
 .food-dot.lv-future {
   background: var(--card-2);
   color: var(--muted);
@@ -99,6 +103,10 @@
 .food-dot.on {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+
+.food-dot.lv-3.over.on {
+  outline-color: #e24b4b;
 }
 
 .food-month-legend,
@@ -136,6 +144,10 @@
 
 .food-dot-key.lv-3 {
   background: #6bcf6b;
+}
+
+.food-dot-key.lv-3.over {
+  box-shadow: 0 0 0 2px #e24b4b;
 }
 
 .food-main {
