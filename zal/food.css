@@ -26,6 +26,118 @@
   font-size: 0.95rem;
 }
 
+.food-month {
+  margin: 4px 0 14px;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.food-month-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.food-month-head strong {
+  font-size: 0.98rem;
+}
+
+.food-month-head button {
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  border-radius: 999px;
+  min-height: 36px;
+  min-width: 36px;
+  padding: 4px 10px;
+}
+
+.food-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.food-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #1a1208;
+}
+
+.food-dot.lv-0 {
+  background: #e24b4b;
+  color: #fff;
+}
+
+.food-dot.lv-1 {
+  background: #e8913a;
+}
+
+.food-dot.lv-2 {
+  background: #e6c84a;
+}
+
+.food-dot.lv-3 {
+  background: #6bcf6b;
+}
+
+.food-dot.lv-future {
+  background: var(--card-2);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.food-dot.on {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.food-month-legend,
+.food-month-sum {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.food-month-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.food-dot-key {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.food-dot-key.lv-0 {
+  background: #e24b4b;
+}
+
+.food-dot-key.lv-1 {
+  background: #e8913a;
+}
+
+.food-dot-key.lv-2 {
+  background: #e6c84a;
+}
+
+.food-dot-key.lv-3 {
+  background: #6bcf6b;
+}
+
 .food-main {
   display: flex;
   flex-direction: column;

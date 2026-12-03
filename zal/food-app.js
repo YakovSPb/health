@@ -17,6 +17,20 @@
     "ноября",
     "декабря",
   ];
+  const MONTH_TITLES = [
+    "Январь",
+    "Февраль",
+    "Март",
+    "Апрель",
+    "Май",
+    "Июнь",
+    "Июль",
+    "Август",
+    "Сентябрь",
+    "Октябрь",
+    "Ноябрь",
+    "Декабрь",
+  ];
   const app = document.getElementById("app");
 
   if (!window.FOOD) {
@@ -73,10 +87,7 @@
   }
 
   function isoToday() {
-    const d = new Date();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return d.getFullYear() + "-" + m + "-" + day;
+    return toIso(new Date());
   }
 
   function parseIso(iso) {
@@ -89,12 +100,107 @@
     return d.getDate() + " " + MONTHS[d.getMonth()];
   }
 
-  function shiftIso(iso, delta) {
-    const d = parseIso(iso);
-    d.setDate(d.getDate() + delta);
+  function toIso(d) {
     const m = String(d.getMonth() + 1).padStart(2, "0");
     const day = String(d.getDate()).padStart(2, "0");
     return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  function shiftIso(iso, delta) {
+    const d = parseIso(iso);
+    d.setDate(d.getDate() + delta);
+    return toIso(d);
+  }
+
+  function shiftMonth(iso, delta) {
+    const cur = parseIso(iso);
+    const dayNum = cur.getDate();
+    const d = new Date(cur.getFullYear(), cur.getMonth() + delta, 1);
+    const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    d.setDate(Math.min(dayNum, last));
+    return toIso(d);
+  }
+
+  /** Завтрак / обед / ужин — без вкусняшки. */
+  const LOG_MEALS = ["breakfast", "lunch", "dinner"];
+
+  function loggedMealCount(day) {
+    let n = 0;
+    LOG_MEALS.forEach((id) => {
+      if (Array.isArray(day[id]) && day[id].length > 0) n += 1;
+    });
+    return n;
+  }
+
+  function renderMonthLog(iso) {
+    const base = parseIso(iso);
+    const year = base.getFullYear();
+    const month = base.getMonth();
+    const last = new Date(year, month + 1, 0).getDate();
+    const today = isoToday();
+    let full = 0;
+    let any = 0;
+    let past = 0;
+    const dots = [];
+
+    for (let day = 1; day <= last; day++) {
+      const dayIso = toIso(new Date(year, month, day));
+      const future = dayIso > today;
+      let level = "future";
+      let label = day + " · ещё впереди";
+      if (!future) {
+        past += 1;
+        const count = loggedMealCount(getDay(dayIso));
+        level = String(Math.min(3, count));
+        label = day + " · " + count + "/3 приёма";
+        if (count > 0) any += 1;
+        if (count >= 3) full += 1;
+      }
+      dots.push(
+        '<button type="button" class="food-dot lv-' +
+          level +
+          (dayIso === iso ? " on" : "") +
+          '" data-goto-iso="' +
+          esc(dayIso) +
+          '" title="' +
+          esc(label) +
+          '" aria-label="' +
+          esc(label) +
+          '">' +
+          day +
+          "</button>"
+      );
+    }
+
+    return (
+      '<section class="food-month" aria-label="Записи за месяц">' +
+      '<div class="food-month-head">' +
+      '<button type="button" data-month-shift="-1" aria-label="Прошлый месяц">‹</button>' +
+      "<strong>" +
+      MONTH_TITLES[month] +
+      " " +
+      year +
+      "</strong>" +
+      '<button type="button" data-month-shift="1" aria-label="Следующий месяц">›</button>' +
+      "</div>" +
+      '<div class="food-dots">' +
+      dots.join("") +
+      "</div>" +
+      '<p class="food-month-legend">' +
+      '<span class="food-dot-key lv-0"></span>0 ' +
+      '<span class="food-dot-key lv-1"></span>1 ' +
+      '<span class="food-dot-key lv-2"></span>2 ' +
+      '<span class="food-dot-key lv-3"></span>3 приёма' +
+      "</p>" +
+      '<p class="food-month-sum">' +
+      full +
+      " полных · " +
+      any +
+      " с записью · из " +
+      past +
+      " прошедших</p>" +
+      "</section>"
+    );
   }
 
   function uid() {
@@ -977,6 +1083,7 @@
       '<button type="button" class="food-reset" data-reset title="Сбросить день к меню">↺ меню</button>' +
       "</div>" +
       "</header>" +
+      renderMonthLog(iso) +
       '<main class="food-main">' +
       F.meals.map((meal) => renderMeal(meal, day, iso)).join("") +
       "</main>" +
@@ -1150,12 +1257,20 @@
     }
 
     const t = event.target.closest(
-      "[data-shift], [data-today], [data-reset], [data-toggle-meal], [data-template], [data-add], [data-add-kcal], [data-remove], [data-swap], [data-cat], [data-pick], [data-swap-to], [data-calc], [data-calc-op], [data-calc-apply]"
+      "[data-shift], [data-today], [data-reset], [data-toggle-meal], [data-template], [data-add], [data-add-kcal], [data-remove], [data-swap], [data-cat], [data-pick], [data-swap-to], [data-calc], [data-calc-op], [data-calc-apply], [data-goto-iso], [data-month-shift]"
     );
     if (!t) return;
 
     if (t.hasAttribute("data-shift")) {
       setIso(shiftIso(currentIso(), Number(t.getAttribute("data-shift"))));
+      return;
+    }
+    if (t.hasAttribute("data-month-shift")) {
+      setIso(shiftMonth(currentIso(), Number(t.getAttribute("data-month-shift"))));
+      return;
+    }
+    if (t.hasAttribute("data-goto-iso")) {
+      setIso(t.getAttribute("data-goto-iso"));
       return;
     }
     if (t.hasAttribute("data-today")) {
